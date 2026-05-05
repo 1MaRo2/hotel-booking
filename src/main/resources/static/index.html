@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nile & Dunes — Hotel Collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Instrument+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A96E;
+    --gold-light: #E8D5A3;
+    --gold-dark: #8B6914;
+    --sand: #F5EFE0;
+    --sand-dark: #EAE0C8;
+    --ink: #1A1410;
+    --ink-mid: #3D2E1E;
+    --ink-soft: #6B5744;
+    --white: #FDFAF4;
+    --error: #C0392B;
+    --success: #27704A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--white);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .serif { font-family: 'Cormorant Garamond', serif; }
+
+  /* ── LAYOUT ── */
+  #app { position: relative; z-index: 1; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(253, 250, 244, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(201, 169, 110, 0.2);
+    transition: all 0.3s ease;
+  }
+
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--gold); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    align-items: center;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--gold-dark); }
+
+  .nav-auth {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.8rem;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s ease;
+    text-decoration: none;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold-dark);
+  }
+
+  .btn-outline:hover {
+    background: var(--gold);
+    color: var(--white);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--gold-light);
+    border: 1px solid var(--ink);
+  }
+
+  .btn-primary:hover {
+    background: var(--ink-mid);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(26,20,16,0.2);
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: var(--ink);
+    border: 1px solid var(--gold);
+    font-weight: 500;
+  }
+
+  .btn-gold:hover {
+    background: var(--gold-dark);
+    color: var(--white);
+    transform: translateY(-1px);
+  }
+
+  .btn-danger {
+    background: transparent;
+    border: 1px solid var(--error);
+    color: var(--error);
+    padding: 0.5rem 1.2rem;
+    font-size: 0.72rem;
+  }
+
+  .btn-danger:hover {
+    background: var(--error);
+    color: white;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 8rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% 40%, rgba(201,169,110,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 10% 80%, rgba(201,169,110,0.08) 0%, transparent 60%),
+      var(--white);
+  }
+
+  .hero-ornament {
+    position: absolute;
+    right: -60px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 500px;
+    height: 500px;
+    opacity: 0.06;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 640px;
+    animation: fadeUp 1s ease both;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.5rem, 7vw, 6rem);
+    font-weight: 300;
+    line-height: 1.0;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold-dark);
+  }
+
+  .hero-subtitle {
+    font-size: 1rem;
+    color: var(--ink-soft);
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+    max-width: 460px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+    animation: scrollPulse 2s ease infinite;
+  }
+
+  /* ── SEARCH BAR ── */
+  #search-section {
+    background: var(--sand);
+    padding: 2.5rem 3rem;
+    border-top: 1px solid var(--sand-dark);
+    border-bottom: 1px solid var(--sand-dark);
+  }
+
+  .search-bar {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .search-field {
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .search-field label {
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .search-field input,
+  .search-field select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: var(--white);
+    border: 1px solid var(--sand-dark);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-field input:focus,
+  .search-field select:focus {
+    border-color: var(--gold);
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .section-eyebrow {
+    font-size: 0.68rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.8rem;
+    font-weight: 300;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  /* ── HOTELS GRID ── */
+  #hotels-section {
+    padding: 5rem 3rem;
+  }
+
+  .hotels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .hotel-card {
+    background: var(--white);
+    border: 1px solid var(--sand-dark);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .hotel-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 50px rgba(26,20,16,0.12);
+    border-color: var(--gold);
+  }
+
+  .hotel-card-image {
+    height: 200px;
+    background: linear-gradient(135deg, var(--sand) 0%, var(--sand-dark) 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hotel-card-image .hotel-icon {
+    font-size: 4rem;
+    opacity: 0.3;
+  }
+
+  .hotel-card-image .star-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: var(--gold);
+    color: var(--ink);
+    padding: 0.3rem 0.7rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    font-weight: 500;
+  }
+
+  .hotel-card-body {
+    padding: 1.5rem;
+  }
+
+  .hotel-card-location {
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+
+  .hotel-card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 0.6rem;
+    line-height: 1.2;
+  }
+
+  .hotel-card-desc {
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+  }
+
+  .hotel-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sand-dark);
+  }
+
+  .stars-display {
+    display: flex;
+    gap: 2px;
+  }
+
+  .star { color: var(--gold); font-size: 0.75rem; }
+  .star.empty { color: var(--sand-dark); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,20,16,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal {
+    background: var(--white);
+    max-width: 520px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+    position: relative;
+  }
+
+  .modal-header {
+    padding: 2rem 2rem 1rem;
+    border-bottom: 1px solid var(--sand-dark);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    color: var(--ink);
+  }
+
+  .modal-subtitle {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-top: 0.3rem;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--ink-soft);
+    cursor: pointer;
+    padding: 0.25rem;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+
+  .modal-close:hover { color: var(--ink); }
+
+  .modal-body { padding: 1.5rem 2rem; }
+
+  .modal-footer {
+    padding: 1rem 2rem 2rem;
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+  }
+
+  /* ── FORMS ── */
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    margin-bottom: 0.5rem;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    background: var(--sand);
+    border: 1px solid var(--sand-dark);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus { border-color: var(--gold); background: var(--white); }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  /* ── AUTH TABS ── */
+  .auth-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--sand-dark);
+    margin-bottom: 1.5rem;
+  }
+
+  .auth-tab {
+    flex: 1;
+    padding: 0.8rem;
+    background: none;
+    border: none;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+
+  .auth-tab.active {
+    color: var(--gold-dark);
+    border-bottom-color: var(--gold);
+  }
+
+  /* ── ROOMS LIST ── */
+  .rooms-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .room-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    background: var(--sand);
+    border: 1px solid var(--sand-dark);
+    transition: border-color 0.2s;
+  }
+
+  .room-item:hover { border-color: var(--gold); }
+
+  .room-info { flex: 1; }
+
+  .room-type {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  .room-price {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-top: 0.2rem;
+  }
+
+  .room-price strong {
+    font-size: 1rem;
+    color: var(--gold-dark);
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  /* ── BOOKING DATE FORM ── */
+  .booking-form {
+    background: var(--sand);
+    padding: 1.25rem;
+    border: 1px solid var(--sand-dark);
+    margin-top: 0.5rem;
+    animation: fadeIn 0.2s ease;
+  }
+
+  /* ── MY BOOKINGS ── */
+  .bookings-list { display: flex; flex-direction: column; gap: 1rem; }
+
+  .booking-card {
+    border: 1px solid var(--sand-dark);
+    padding: 1.25rem 1.5rem;
+    animation: fadeUp 0.3s ease both;
+  }
+
+  .booking-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+  }
+
+  .booking-hotel-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    color: var(--ink);
+  }
+
+  .booking-status {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    font-weight: 500;
+  }
+
+  .status-confirmed { background: rgba(39,112,74,0.1); color: var(--success); }
+  .status-cancelled { background: rgba(192,57,43,0.1); color: var(--error); }
+
+  .booking-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.75rem;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+  }
+
+  .booking-meta-item span:first-child {
+    display: block;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.2rem;
+  }
+
+  .booking-meta-item strong {
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+  }
+
+  /* ── ADMIN PANEL ── */
+  #admin-section {
+    padding: 3rem;
+    background: var(--sand);
+    border-top: 1px solid var(--sand-dark);
+  }
+
+  .admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  /* ── ALERTS ── */
+  .alert {
+    padding: 0.9rem 1.2rem;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    border-left: 3px solid;
+  }
+
+  .alert-error { background: rgba(192,57,43,0.08); border-color: var(--error); color: var(--error); }
+  .alert-success { background: rgba(39,112,74,0.08); border-color: var(--success); color: var(--success); }
+
+  /* ── USER BADGE ── */
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+    background: var(--gold);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--ink-soft);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 1rem 0;
+  }
+
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--sand-dark);
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+    color: var(--ink-soft);
+  }
+
+  .empty-state-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+  .empty-state h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-state p { font-size: 0.85rem; line-height: 1.6; }
+
+  /* ── LOADING ── */
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--sand-dark);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+  }
+
+  .loading-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem;
+    gap: 1rem;
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: var(--sand);
+    padding: 3rem;
+    text-align: center;
+  }
+
+  footer .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+
+  footer .footer-logo span { color: var(--gold); }
+
+  footer p {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { transform: scaleX(1); opacity: 1; }
+    50% { transform: scaleX(1.5); opacity: 0.5; }
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    #hero { padding: 6rem 1.5rem 3rem; }
+    #hotels-section, #admin-section { padding: 3rem 1.5rem; }
+    #search-section { padding: 2rem 1.5rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .hero-scroll { left: 1.5rem; }
+  }
+
+  /* ── ORNAMENTAL SVG ── */
+  .ornament-line {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 1rem auto;
+  }
+
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+
+  .pagination {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-top: 2.5rem;
+    align-items: center;
+  }
+
+  .page-btn {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--sand-dark);
+    background: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    transition: all 0.2s;
+  }
+
+  .page-btn:hover, .page-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+
+  .total-price-preview {
+    background: var(--ink);
+    color: var(--gold-light);
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+  }
+
+  .total-price-preview span {
+    font-size: 1.5rem;
+    color: var(--gold);
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#" onclick="showPage('hotels')">Nile <span>&</span> Dunes</a>
+    <ul class="nav-links">
+      <li><a onclick="showPage('hotels')">Our Hotels</a></li>
+      <li><a onclick="requireAuth('bookings')">My Bookings</a></li>
+      <li id="admin-nav-link" style="display:none"><a onclick="showPage('admin')">Admin</a></li>
+    </ul>
+    <div class="nav-auth" id="nav-auth">
+      <button class="btn btn-outline" onclick="openAuthModal('login')">Sign In</button>
+      <button class="btn btn-primary" onclick="openAuthModal('register')">Join</button>
+    </div>
+    <div class="nav-auth" id="nav-user" style="display:none">
+      <div class="user-badge">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <span id="user-name-display"></span>
+      </div>
+      <button class="btn btn-outline" onclick="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <svg class="hero-ornament" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="200" cy="200" r="180" stroke="#C9A96E" stroke-width="1"/>
+      <circle cx="200" cy="200" r="140" stroke="#C9A96E" stroke-width="0.5"/>
+      <line x1="20" y1="200" x2="380" y2="200" stroke="#C9A96E" stroke-width="0.5"/>
+      <line x1="200" y1="20" x2="200" y2="380" stroke="#C9A96E" stroke-width="0.5"/>
+      <polygon points="200,60 250,150 350,150 270,210 300,310 200,250 100,310 130,210 50,150 150,150" stroke="#C9A96E" stroke-width="0.5" fill="none"/>
+    </svg>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Curated Egyptian Hospitality</div>
+      <h1 class="hero-title">Where <em>History</em><br>Meets Comfort</h1>
+      <p class="hero-subtitle">Discover our handpicked collection of exceptional hotels across Egypt — from Nile-view palaces in Cairo to tranquil retreats on the Red Sea.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="showPage('hotels'); scrollToHotels()">Explore Hotels</button>
+        <button class="btn btn-outline" onclick="openAuthModal('register')">Create Account</button>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      Scroll to discover
+    </div>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="search-section">
+    <div class="search-bar">
+      <div class="search-field">
+        <label>Destination</label>
+        <input type="text" id="search-location" placeholder="Cairo, Luxor, Hurghada..." oninput="filterHotels()">
+      </div>
+      <div class="search-field" style="max-width:160px">
+        <label>Star Rating</label>
+        <select id="search-stars" onchange="filterHotels()">
+          <option value="">Any Stars</option>
+          <option value="5">★★★★★ Five Star</option>
+          <option value="4">★★★★ Four Star</option>
+          <option value="3">★★★ Three Star</option>
+        </select>
+      </div>
+      <button class="btn btn-gold" onclick="filterHotels()">Search</button>
+    </div>
+  </section>
+
+  <!-- HOTELS PAGE -->
+  <div class="page-section active" id="page-hotels">
+    <section id="hotels-section">
+      <div class="section-header">
+        <div class="section-eyebrow">Our Collection</div>
+        <h2 class="section-title serif">Distinguished Properties</h2>
+        <div class="ornament-line"></div>
+      </div>
+      <div class="hotels-grid" id="hotels-grid">
+        <div class="loading-overlay" style="grid-column:1/-1">
+          <div class="spinner"></div>
+          <span>Loading properties...</span>
+        </div>
+      </div>
+      <div class="pagination" id="hotels-pagination"></div>
+    </section>
+  </div>
+
+  <!-- BOOKINGS PAGE -->
+  <div class="page-section" id="page-bookings">
+    <section style="padding: 7rem 3rem 4rem">
+      <div class="section-header">
+        <div class="section-eyebrow">Your Journey</div>
+        <h2 class="section-title serif">My Reservations</h2>
+        <div class="ornament-line"></div>
+      </div>
+      <div style="max-width:800px; margin: 0 auto" id="bookings-container">
+        <div class="loading-overlay"><div class="spinner"></div><span>Loading reservations...</span></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADMIN PAGE -->
+  <div class="page-section" id="page-admin">
+    <section id="admin-section" style="padding-top: 7rem">
+      <div class="admin-header">
+        <div>
+          <div class="section-eyebrow">Management Portal</div>
+          <h2 class="section-title serif">Hotel Administration</h2>
+        </div>
+        <button class="btn btn-gold" onclick="openHotelModal()">+ Add Hotel</button>
+      </div>
+      <div id="admin-hotels-list">
+        <div class="loading-overlay"><div class="spinner"></div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Nile <span>&</span> Dunes</div>
+    <p>Exceptional hotels across Egypt — where every stay tells a story.</p>
+    <p style="margin-top:0.5rem; font-size:0.7rem">API: localhost:8080</p>
+  </footer>
+
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="auth-modal" style="display:none" onclick="closeModalOnOverlay(event, 'auth-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title serif" id="auth-modal-title">Welcome Back</div>
+        <div class="modal-subtitle" id="auth-modal-subtitle">Sign in to your account</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('auth-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+      <div id="auth-alert"></div>
+      <div id="login-form">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-input" id="login-username" type="text" placeholder="Enter username" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" id="login-password" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+      </div>
+      <div id="register-form" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-input" id="reg-username" type="text" placeholder="Choose a username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" id="reg-password" type="password" placeholder="Min. 6 characters">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Account Type</label>
+          <select class="form-input" id="reg-role">
+            <option value="USER">Guest</option>
+            <option value="ADMIN">Administrator</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('auth-modal')">Cancel</button>
+      <button class="btn btn-primary" id="auth-submit-btn" onclick="submitAuth()">Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOTEL DETAIL MODAL -->
+<div class="modal-overlay" id="hotel-modal" style="display:none" onclick="closeModalOnOverlay(event, 'hotel-modal')">
+  <div class="modal" style="max-width:620px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title serif" id="hotel-modal-name">Hotel Name</div>
+        <div class="modal-subtitle" id="hotel-modal-location">Location</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('hotel-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <p id="hotel-modal-desc" style="font-size:0.88rem; color:var(--ink-soft); line-height:1.7; margin-bottom:1.5rem"></p>
+      <div class="divider">Available Rooms</div>
+      <div id="hotel-modal-rooms">
+        <div class="loading-overlay"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING CONFIRM MODAL -->
+<div class="modal-overlay" id="booking-modal" style="display:none" onclick="closeModalOnOverlay(event, 'booking-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title serif">Reserve Room</div>
+        <div class="modal-subtitle" id="booking-modal-room">Room type</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('booking-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="booking-alert"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Check-in Date</label>
+          <input class="form-input" id="booking-checkin" type="date" onchange="updatePricePreview()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Check-out Date</label>
+          <input class="form-input" id="booking-checkout" type="date" onchange="updatePricePreview()">
+        </div>
+      </div>
+      <div class="total-price-preview" id="price-preview" style="display:none">
+        Total Estimate: <span id="price-preview-amount">$0</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('booking-modal')">Cancel</button>
+      <button class="btn btn-gold" id="booking-submit-btn" onclick="submitBooking()">Confirm Reservation</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN HOTEL FORM MODAL -->
+<div class="modal-overlay" id="admin-hotel-modal" style="display:none" onclick="closeModalOnOverlay(event, 'admin-hotel-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title serif" id="admin-hotel-modal-title">Add New Hotel</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('admin-hotel-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="admin-hotel-alert"></div>
+      <input type="hidden" id="admin-hotel-id">
+      <div class="form-group">
+        <label class="form-label">Hotel Name</label>
+        <input class="form-input" id="admin-hotel-name" type="text" placeholder="Grand Cairo Palace">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location</label>
+        <input class="form-input" id="admin-hotel-location" type="text" placeholder="Cairo, Egypt">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input class="form-input" id="admin-hotel-desc" type="text" placeholder="A brief description...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Star Rating</label>
+        <select class="form-input" id="admin-hotel-stars">
+          <option value="1">1 Star</option>
+          <option value="2">2 Stars</option>
+          <option value="3">3 Stars</option>
+          <option value="4">4 Stars</option>
+          <option value="5" selected>5 Stars</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('admin-hotel-modal')">Cancel</button>
+      <button class="btn btn-gold" onclick="submitHotelForm()">Save Hotel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN ROOM FORM MODAL -->
+<div class="modal-overlay" id="admin-room-modal" style="display:none" onclick="closeModalOnOverlay(event, 'admin-room-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div><div class="modal-title serif">Add Room</div></div>
+      <button class="modal-close" onclick="closeModal('admin-room-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="admin-room-alert"></div>
+      <input type="hidden" id="admin-room-hotel-id">
+      <div class="form-group">
+        <label class="form-label">Room Type</label>
+        <input class="form-input" id="admin-room-type" type="text" placeholder="Deluxe Suite">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price Per Night (USD)</label>
+        <input class="form-input" id="admin-room-price" type="number" placeholder="250.00" min="1" step="0.01">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('admin-room-modal')">Cancel</button>
+      <button class="btn btn-gold" onclick="submitRoomForm()">Add Room</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+const API = '';
+let state = {
+  token: localStorage.getItem('hotel_token'),
+  user: JSON.parse(localStorage.getItem('hotel_user') || 'null'),
+  hotels: [],
+  currentPage: 0,
+  totalPages: 0,
+  selectedRoomId: null,
+  selectedRoomPrice: 0,
+  selectedRoomType: '',
+};
+
+// ══════════════════════════════════════════════════
+// API HELPERS
+// ══════════════════════════════════════════════════
+async function apiFetch(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...options.headers };
+  if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+  const res = await fetch(API + path, { ...options, headers });
+  if (res.status === 204) return null;
+  const data = await res.json();
+  if (!res.ok) throw data;
+  return data;
+}
+
+// ══════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════
+function openAuthModal(tab = 'login') {
+  switchAuthTab(tab);
+  document.getElementById('auth-alert').innerHTML = '';
+  document.getElementById('auth-modal').style.display = 'flex';
+}
+
+function switchAuthTab(tab) {
+  const isLogin = tab === 'login';
+  document.getElementById('login-form').style.display = isLogin ? 'block' : 'none';
+  document.getElementById('register-form').style.display = isLogin ? 'none' : 'block';
+  document.getElementById('tab-login').classList.toggle('active', isLogin);
+  document.getElementById('tab-register').classList.toggle('active', !isLogin);
+  document.getElementById('auth-modal-title').textContent = isLogin ? 'Welcome Back' : 'Create Account';
+  document.getElementById('auth-modal-subtitle').textContent = isLogin ? 'Sign in to your account' : 'Join our hotel collection';
+  document.getElementById('auth-submit-btn').textContent = isLogin ? 'Sign In' : 'Create Account';
+  document.getElementById('auth-submit-btn').onclick = isLogin ? doLogin : doRegister;
+  document.getElementById('auth-alert').innerHTML = '';
+}
+
+function submitAuth() {
+  const isLogin = document.getElementById('tab-login').classList.contains('active');
+  isLogin ? doLogin() : doRegister();
+}
+
+async function doLogin() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  if (!username || !password) return showAlert('auth-alert', 'Please fill in all fields.', 'error');
+
+  const btn = document.getElementById('auth-submit-btn');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  try {
+    const data = await apiFetch('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password })
+    });
+    handleLoginSuccess(data.accessToken, username);
+  } catch (e) {
+    showAlert('auth-alert', e.message || 'Invalid credentials', 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign In';
+  }
+}
+
+async function doRegister() {
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const role = document.getElementById('reg-role').value;
+  if (!username || !password) return showAlert('auth-alert', 'Please fill in all fields.', 'error');
+  if (password.length < 6) return showAlert('auth-alert', 'Password must be at least 6 characters.', 'error');
+
+  const btn = document.getElementById('auth-submit-btn');
+  btn.disabled = true; btn.textContent = 'Creating account...';
+  try {
+    const data = await apiFetch('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ username, password, role })
+    });
+    handleLoginSuccess(data.accessToken, username, role);
+  } catch (e) {
+    showAlert('auth-alert', e.message || 'Registration failed', 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create Account';
+  }
+}
+
+function handleLoginSuccess(token, username, role) {
+  // Decode role from token if not provided
+  let userRole = role;
+  if (!userRole && token) {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      console.log(JSON.stringify(payload));
+      userRole = payload.authorities || 'USER';
+    } catch { userRole = 'USER'; }
+  }
+
+  state.token = token;
+  state.user = { username, role: userRole };
+  localStorage.setItem('hotel_token', token);
+  localStorage.setItem('hotel_user', JSON.stringify(state.user));
+  updateNavAuth();
+  closeModal('auth-modal');
+
+  // Try to determine role from token authorities
+  refreshUserRole();
+}
+
+async function refreshUserRole() {
+  // We rely on token claims; if admin features needed, use role from register
+  updateNavAuth();
+}
+
+function logout() {
+  state.token = null;
+  state.user = null;
+  localStorage.removeItem('hotel_token');
+  localStorage.removeItem('hotel_user');
+  updateNavAuth();
+  showPage('hotels');
+}
+
+function updateNavAuth() {
+  const loggedIn = !!state.token;
+
+  document.getElementById('nav-auth').style.display = loggedIn ? 'none' : 'flex';
+  document.getElementById('nav-user').style.display = loggedIn ? 'flex' : 'none';
+  if (loggedIn && state.user) {
+    document.getElementById('user-avatar').textContent = state.user.username.slice(0,2).toUpperCase();
+    document.getElementById('user-name-display').textContent = state.user.username;
+    const isAdmin = state.user.role === 'ADMIN';
+    document.getElementById('admin-nav-link').style.display = isAdmin ? 'block' : 'none';
+  }else{
+  document.getElementById('admin-nav-link').style.display ='none';
+  }
+}
+
+function requireAuth(page) {
+  if (!state.token) { openAuthModal('login'); return; }
+  showPage(page);
+}
+
+// ══════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════
+function showPage(page) {
+  document.getElementById('hero').style.display = page === 'hotels' ? 'flex' : 'none';
+  document.getElementById('search-section').style.display = page === 'hotels' ? 'block' : 'none';
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+
+  if (page === 'bookings') loadMyBookings();
+  if (page === 'admin') loadAdminHotels();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function scrollToHotels() {
+  setTimeout(() => {
+    document.getElementById('search-section').scrollIntoView({ behavior: 'smooth' });
+  }, 100);
+}
+
+// ══════════════════════════════════════════════════
+// HOTELS
+// ══════════════════════════════════════════════════
+async function loadHotels(page = 0) {
+  const location = document.getElementById('search-location')?.value.trim() || '';
+  const stars = document.getElementById('search-stars')?.value || '';
+  let url = `/api/hotels?page=${page}&size=6&sort=name`;
+  if (location) url += `&location=${encodeURIComponent(location)}`;
+  if (stars) url += `&starRating=${stars}`;
+
+  const grid = document.getElementById('hotels-grid');
+  grid.innerHTML = '<div class="loading-overlay" style="grid-column:1/-1"><div class="spinner"></div><span>Loading properties...</span></div>';
+
+  try {
+    const data = await apiFetch(url);
+    state.hotels = data.content;
+    state.currentPage = data.number;
+    state.totalPages = data.totalPages;
+    renderHotels(data.content);
+    renderPagination(data.number, data.totalPages);
+  } catch (e) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">⚠</div><h3>Unable to load hotels</h3><p>Make sure the API is running at localhost:8080</p></div>';
+  }
+}
+
+function filterHotels() { loadHotels(0); }
+
+function renderHotels(hotels) {
+  const grid = document.getElementById('hotels-grid');
+  if (!hotels.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon">🏨</div><h3>No properties found</h3><p>Try adjusting your search filters</p></div>';
+    return;
+  }
+
+  const icons = ['🏛', '🌊', '🏺', '🌅', '🏜', '🌴'];
+  grid.innerHTML = hotels.map((hotel, i) => `
+    <div class="hotel-card" onclick="openHotelModal(${hotel.id})" style="animation-delay:${i * 0.08}s">
+      <div class="hotel-card-image">
+        <div class="hotel-icon">${icons[i % icons.length]}</div>
+        ${hotel.starRating ? `<div class="star-badge">${hotel.starRating}★</div>` : ''}
+      </div>
+      <div class="hotel-card-body">
+        <div class="hotel-card-location">${hotel.location}</div>
+        <div class="hotel-card-name serif">${hotel.name}</div>
+        <div class="hotel-card-desc">${hotel.description || 'A distinguished property awaiting your arrival.'}</div>
+        <div class="hotel-card-footer">
+          <div class="stars-display">${renderStars(hotel.starRating)}</div>
+          <button class="btn btn-outline" style="padding:0.5rem 1rem;font-size:0.72rem" onclick="event.stopPropagation();openHotelModal(${hotel.id})">View Rooms</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderStars(rating) {
+  return Array.from({length: 5}, (_, i) =>
+    `<span class="star ${i < rating ? '' : 'empty'}">★</span>`
+  ).join('');
+}
+
+function renderPagination(current, total) {
+  const el = document.getElementById('hotels-pagination');
+  if (total <= 1) { el.innerHTML = ''; return; }
+  let html = '';
+  if (current > 0) html += `<button class="page-btn" onclick="loadHotels(${current - 1})">‹</button>`;
+  for (let i = 0; i < total; i++) {
+    html += `<button class="page-btn ${i === current ? 'active' : ''}" onclick="loadHotels(${i})">${i + 1}</button>`;
+  }
+  if (current < total - 1) html += `<button class="page-btn" onclick="loadHotels(${current + 1})">›</button>`;
+  el.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════
+// HOTEL DETAIL MODAL
+// ══════════════════════════════════════════════════
+async function openHotelModal(hotelId) {
+  // Find hotel from state first
+  const hotel = state.hotels.find(h => h.id === hotelId);
+  if (hotel) {
+    document.getElementById('hotel-modal-name').textContent = hotel.name;
+    document.getElementById('hotel-modal-location').textContent = hotel.location;
+    document.getElementById('hotel-modal-desc').textContent = hotel.description || '';
+  }
+  document.getElementById('hotel-modal-rooms').innerHTML = '<div class="loading-overlay"><div class="spinner"></div></div>';
+  document.getElementById('hotel-modal').style.display = 'flex';
+
+  try {
+    const rooms = await apiFetch(`/api/hotels/${hotelId}/rooms`);
+    renderRooms(rooms, hotelId);
+  } catch (e) {
+    document.getElementById('hotel-modal-rooms').innerHTML = '<p style="color:var(--error); text-align:center; padding:1rem">Failed to load rooms.</p>';
+  }
+}
+
+function renderRooms(rooms, hotelId) {
+  const el = document.getElementById('hotel-modal-rooms');
+  if (!rooms.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🛏</div><h3>No rooms available</h3></div>';
+    return;
+  }
+
+  el.innerHTML = `<div class="rooms-list">${rooms.map(room => `
+    <div class="room-item">
+      <div class="room-info">
+        <div class="room-type serif">${room.type}</div>
+        <div class="room-price"><strong>$${room.price}</strong> / night</div>
+      </div>
+      <button class="btn btn-gold" style="padding:0.6rem 1.2rem;font-size:0.75rem" onclick="openBookingModal(${room.id}, '${room.type}', ${room.price})">
+        Reserve
+      </button>
+    </div>
+  `).join('')}</div>`;
+}
+
+// ══════════════════════════════════════════════════
+// BOOKING
+// ══════════════════════════════════════════════════
+function openBookingModal(roomId, roomType, price) {
+  if (!state.token) {
+    closeModal('hotel-modal');
+    openAuthModal('login');
+    return;
+  }
+  state.selectedRoomId = roomId;
+  state.selectedRoomPrice = price;
+  state.selectedRoomType = roomType;
+
+  document.getElementById('booking-modal-room').textContent = roomType;
+  document.getElementById('booking-alert').innerHTML = '';
+  document.getElementById('price-preview').style.display = 'none';
+
+  // Set min date to tomorrow
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const minDate = tomorrow.toISOString().split('T')[0];
+  document.getElementById('booking-checkin').min = minDate;
+  document.getElementById('booking-checkout').min = minDate;
+  document.getElementById('booking-checkin').value = '';
+  document.getElementById('booking-checkout').value = '';
+
+  document.getElementById('booking-modal').style.display = 'flex';
+}
+
+function updatePricePreview() {
+  const ci = document.getElementById('booking-checkin').value;
+  const co = document.getElementById('booking-checkout').value;
+  const preview = document.getElementById('price-preview');
+  if (ci && co && co > ci) {
+    const nights = Math.round((new Date(co) - new Date(ci)) / 86400000);
+    const total = (nights * state.selectedRoomPrice).toFixed(2);
+    document.getElementById('price-preview-amount').textContent = `$${total} (${nights} night${nights > 1 ? 's' : ''})`;
+    preview.style.display = 'block';
+  } else {
+    preview.style.display = 'none';
+  }
+}
+
+async function submitBooking() {
+  const checkIn = document.getElementById('booking-checkin').value;
+  const checkOut = document.getElementById('booking-checkout').value;
+  if (!checkIn || !checkOut) return showAlert('booking-alert', 'Please select check-in and check-out dates.', 'error');
+  if (checkOut <= checkIn) return showAlert('booking-alert', 'Check-out must be after check-in.', 'error');
+
+  const btn = document.getElementById('booking-submit-btn');
+  btn.disabled = true; btn.textContent = 'Reserving...';
+  try {
+    await apiFetch('/api/bookings', {
+      method: 'POST',
+      body: JSON.stringify({ roomId: state.selectedRoomId, checkIn, checkOut })
+    });
+    closeModal('booking-modal');
+    closeModal('hotel-modal');
+    showToast('Reservation confirmed! ✓');
+  } catch (e) {
+    showAlert('booking-alert', e.message || 'Booking failed. Please try again.', 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Confirm Reservation';
+  }
+}
+
+// ══════════════════════════════════════════════════
+// MY BOOKINGS
+// ══════════════════════════════════════════════════
+async function loadMyBookings() {
+  const container = document.getElementById('bookings-container');
+  container.innerHTML = '<div class="loading-overlay"><div class="spinner"></div><span>Loading reservations...</span></div>';
+  try {
+    const bookings = await apiFetch('/api/bookings/my-bookings');
+    renderMyBookings(bookings);
+  } catch (e) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚠</div><h3>Could not load bookings</h3></div>';
+  }
+}
+
+function renderMyBookings(bookings) {
+  const container = document.getElementById('bookings-container');
+  if (!bookings.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">🛎</div>
+        <h3>No reservations yet</h3>
+        <p>Explore our hotels and make your first reservation.</p>
+        <br>
+        <button class="btn btn-gold" onclick="showPage('hotels')">Explore Hotels</button>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="bookings-list">${bookings.map(b => `
+    <div class="booking-card">
+      <div class="booking-card-header">
+        <div>
+          <div class="booking-hotel-name serif">${b.hotelName || 'Hotel'}</div>
+          <div style="font-size:0.8rem; color:var(--ink-soft); margin-top:0.2rem">${b.roomType || 'Room'}</div>
+        </div>
+        <span class="booking-status status-${b.status.toLowerCase()}">${b.status}</span>
+      </div>
+      <div class="booking-meta">
+        <div class="booking-meta-item"><span>Check-in</span><strong>${formatDate(b.checkIn)}</strong></div>
+        <div class="booking-meta-item"><span>Check-out</span><strong>${formatDate(b.checkOut)}</strong></div>
+        <div class="booking-meta-item"><span>Total</span><strong>$${b.totalPrice.toFixed(2)}</strong></div>
+      </div>
+      ${b.status !== 'CANCELLED' ? `
+        <div style="margin-top:1rem">
+          <button class="btn btn-danger" onclick="cancelBooking(${b.id})">Cancel Reservation</button>
+        </div>` : ''}
+    </div>
+  `).join('')}</div>`;
+}
+
+async function cancelBooking(id) {
+  if (!confirm('Are you sure you want to cancel this reservation?')) return;
+  try {
+    await apiFetch(`/api/bookings/${id}/cancel`, { method: 'PUT' });
+    showToast('Reservation cancelled.');
+    loadMyBookings();
+  } catch (e) {
+    alert(e.message || 'Could not cancel booking.');
+  }
+}
+
+// ══════════════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════════════
+async function loadAdminHotels() {
+  const el = document.getElementById('admin-hotels-list');
+  el.innerHTML = '<div class="loading-overlay"><div class="spinner"></div></div>';
+  try {
+    const data = await apiFetch('/api/hotels?size=50');
+    renderAdminHotels(data.content);
+  } catch (e) {
+    el.innerHTML = '<p style="color:var(--error)">Failed to load hotels.</p>';
+  }
+}
+
+function renderAdminHotels(hotels) {
+  const el = document.getElementById('admin-hotels-list');
+  if (!hotels.length) {
+    el.innerHTML = '<div class="empty-state"><h3>No hotels yet</h3><p>Add your first hotel above.</p></div>';
+    return;
+  }
+
+  el.innerHTML = hotels.map(h => `
+    <div class="booking-card" style="margin-bottom:1rem">
+      <div class="booking-card-header">
+        <div>
+          <div class="booking-hotel-name serif">${h.name}</div>
+          <div style="font-size:0.8rem; color:var(--ink-soft)">${h.location} · ${h.starRating}★</div>
+        </div>
+        <div style="display:flex;gap:0.5rem">
+          <button class="btn btn-outline" style="padding:0.5rem 1rem;font-size:0.72rem" onclick="openHotelEditModal(${JSON.stringify(h).replace(/"/g,'&quot;')})">Edit</button>
+          <button class="btn btn-danger" onclick="deleteHotel(${h.id})">Delete</button>
+        </div>
+      </div>
+      <div style="margin-top:0.75rem; display:flex; gap:0.5rem; align-items:center">
+        <span style="font-size:0.78rem; color:var(--ink-soft)">Rooms:</span>
+        <button class="btn btn-gold" style="padding:0.4rem 1rem;font-size:0.72rem" onclick="openRoomModal(${h.id})">+ Add Room</button>
+        <button class="btn btn-outline" style="padding:0.4rem 1rem;font-size:0.72rem" onclick="openHotelModal(${h.id})">View Rooms</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openHotelModal(hotel) {
+  if (typeof hotel === 'number') {
+    // Called from hotel grid — load fresh
+    document.getElementById('hotel-modal-name').textContent = 'Loading...';
+    document.getElementById('hotel-modal-location').textContent = '';
+    document.getElementById('hotel-modal-desc').textContent = '';
+    document.getElementById('hotel-modal-rooms').innerHTML = '<div class="loading-overlay"><div class="spinner"></div></div>';
+    document.getElementById('hotel-modal').style.display = 'flex';
+    apiFetch(`/api/hotels/${hotel}`).then(h => {
+      document.getElementById('hotel-modal-name').textContent = h.name;
+      document.getElementById('hotel-modal-location').textContent = h.location;
+      document.getElementById('hotel-modal-desc').textContent = h.description || '';
+    });
+    apiFetch(`/api/hotels/${hotel}/rooms`).then(rooms => renderRooms(rooms, hotel)).catch(() => {
+      document.getElementById('hotel-modal-rooms').innerHTML = '<p style="color:var(--error);text-align:center">Failed to load rooms.</p>';
+    });
+  }
+}
+
+function openHotelEditModal(hotel) {
+  document.getElementById('admin-hotel-modal-title').textContent = 'Edit Hotel';
+  document.getElementById('admin-hotel-id').value = hotel.id;
+  document.getElementById('admin-hotel-name').value = hotel.name;
+  document.getElementById('admin-hotel-location').value = hotel.location;
+  document.getElementById('admin-hotel-desc').value = hotel.description || '';
+  document.getElementById('admin-hotel-stars').value = hotel.starRating || 5;
+  document.getElementById('admin-hotel-alert').innerHTML = '';
+  document.getElementById('admin-hotel-modal').style.display = 'flex';
+}
+
+function openHotelModal_new() {
+  document.getElementById('admin-hotel-modal-title').textContent = 'Add New Hotel';
+  document.getElementById('admin-hotel-id').value = '';
+  document.getElementById('admin-hotel-name').value = '';
+  document.getElementById('admin-hotel-location').value = '';
+  document.getElementById('admin-hotel-desc').value = '';
+  document.getElementById('admin-hotel-stars').value = '5';
+  document.getElementById('admin-hotel-alert').innerHTML = '';
+  document.getElementById('admin-hotel-modal').style.display = 'flex';
+}
+
+// Rename to avoid conflict
+window.openHotelModal = function(hotelIdOrObj) {
+  if (typeof hotelIdOrObj === 'number') {
+    document.getElementById('hotel-modal-name').textContent = 'Loading...';
+    document.getElementById('hotel-modal-location').textContent = '';
+    document.getElementById('hotel-modal-desc').textContent = '';
+    document.getElementById('hotel-modal-rooms').innerHTML = '<div class="loading-overlay"><div class="spinner"></div></div>';
+    document.getElementById('hotel-modal').style.display = 'flex';
+    apiFetch(`/api/hotels/${hotelIdOrObj}`).then(h => {
+      document.getElementById('hotel-modal-name').textContent = h.name;
+      document.getElementById('hotel-modal-location').textContent = h.location;
+      document.getElementById('hotel-modal-desc').textContent = h.description || '';
+    }).catch(() => {});
+    apiFetch(`/api/hotels/${hotelIdOrObj}/rooms`).then(rooms => renderRooms(rooms, hotelIdOrObj)).catch(() => {
+      document.getElementById('hotel-modal-rooms').innerHTML = '<p style="color:var(--error);text-align:center">Failed to load rooms.</p>';
+    });
+  }
+};
+
+window.openHotelModal_edit = openHotelEditModal;
+
+// override openHotelModal for admin page "View Rooms" button
+document.addEventListener('click', e => {
+  if (e.target && e.target.textContent === 'View Rooms' && e.target.closest('#admin-hotels-list')) {
+    // handled by inline onclick
+  }
+});
+
+async function submitHotelForm() {
+  const id = document.getElementById('admin-hotel-id').value;
+  const body = {
+    name: document.getElementById('admin-hotel-name').value.trim(),
+    location: document.getElementById('admin-hotel-location').value.trim(),
+    description: document.getElementById('admin-hotel-desc').value.trim(),
+    starRating: parseInt(document.getElementById('admin-hotel-stars').value)
+  };
+  if (!body.name || !body.location) return showAlert('admin-hotel-alert', 'Name and location are required.', 'error');
+
+  try {
+    if (id) {
+      await apiFetch(`/api/hotels/${id}`, { method: 'PUT', body: JSON.stringify(body) });
+    } else {
+      await apiFetch('/api/hotels', { method: 'POST', body: JSON.stringify(body) });
+    }
+    closeModal('admin-hotel-modal');
+    showToast(id ? 'Hotel updated!' : 'Hotel created!');
+    loadAdminHotels();
+    loadHotels(state.currentPage);
+  } catch (e) {
+    showAlert('admin-hotel-alert', e.message || 'Failed to save hotel.', 'error');
+  }
+}
+
+async function deleteHotel(id) {
+  if (!confirm('Delete this hotel and all its rooms?')) return;
+  try {
+    await apiFetch(`/api/hotels/${id}`, { method: 'DELETE' });
+    showToast('Hotel deleted.');
+    loadAdminHotels();
+    loadHotels(state.currentPage);
+  } catch (e) {
+    alert(e.message || 'Failed to delete hotel.');
+  }
+}
+
+function openRoomModal(hotelId) {
+  document.getElementById('admin-room-hotel-id').value = hotelId;
+  document.getElementById('admin-room-type').value = '';
+  document.getElementById('admin-room-price').value = '';
+  document.getElementById('admin-room-alert').innerHTML = '';
+  document.getElementById('admin-room-modal').style.display = 'flex';
+}
+
+async function submitRoomForm() {
+  const hotelId = document.getElementById('admin-room-hotel-id').value;
+  const type = document.getElementById('admin-room-type').value.trim();
+  const price = parseFloat(document.getElementById('admin-room-price').value);
+  if (!type || !price || price <= 0) return showAlert('admin-room-alert', 'Please fill in room type and a valid price.', 'error');
+
+  try {
+    await apiFetch('/api/hotels/rooms', {
+      method: 'POST',
+      body: JSON.stringify({ hotelId: parseInt(hotelId), type, price })
+    });
+    closeModal('admin-room-modal');
+    showToast('Room added!');
+  } catch (e) {
+    showAlert('admin-room-alert', e.message || 'Failed to add room.', 'error');
+  }
+}
+
+// Wire up the "Add Hotel" button to new form
+function openHotelModal_newWrapper() { openHotelModal_new(); }
+
+// ══════════════════════════════════════════════════
+// MODAL HELPERS
+// ══════════════════════════════════════════════════
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+function closeModalOnOverlay(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+
+// ══════════════════════════════════════════════════
+// UI HELPERS
+// ══════════════════════════════════════════════════
+function showAlert(containerId, message, type = 'error') {
+  document.getElementById(containerId).innerHTML =
+    `<div class="alert alert-${type}">${message}</div>`;
+}
+
+function showToast(message) {
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    position:fixed; bottom:2rem; right:2rem; z-index:999;
+    background:var(--ink); color:var(--gold-light);
+    padding:1rem 1.5rem; font-size:0.85rem;
+    letter-spacing:0.08em; box-shadow:0 8px 30px rgba(0,0,0,0.3);
+    animation:slideUp 0.3s ease;
+  `;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '-';
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// ══════════════════════════════════════════════════
+// WIRE UP ADD HOTEL BUTTON
+// ══════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Replace openHotelModal in button
+  const addBtn = document.querySelector('[onclick="openHotelModal()"]');
+  if (addBtn) addBtn.onclick = openHotelModal_new;
+
+  updateNavAuth();
+  loadHotels();
+
+  // Min date for booking inputs
+  const today = new Date().toISOString().split('T')[0];
+  ['booking-checkin', 'booking-checkout'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.min = today;
+  });
+});
+</script>
+</body>
+</html>

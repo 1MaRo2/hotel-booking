@@ -1,0 +1,36 @@
+-- -- Sample Hotels
+-- INSERT INTO hotels (name, location, description, star_rating) VALUES
+-- ('Grand Cairo Palace', 'Cairo, Egypt', 'Luxury hotel in the heart of Cairo with Nile views', 5),
+-- ('Alexandria Corniche Hotel', 'Alexandria, Egypt', 'Beachfront hotel on the Mediterranean coast', 4),
+-- ('Luxor Temple Inn', 'Luxor, Egypt', 'Charming hotel steps away from ancient temples', 3),
+-- ('Red Sea Resort & Spa', 'Hurghada, Egypt', 'All-inclusive resort on the Red Sea', 5),
+-- ('Sinai Mountain Lodge', 'Sharm El-Sheikh, Egypt', 'Boutique hotel with stunning desert views', 4);
+--
+-- -- Rooms for Grand Cairo Palace (id=1)
+-- INSERT INTO rooms (hotel_id, type, price_per_night) VALUES
+-- (1, 'Standard', 150.00),
+-- (1, 'Deluxe', 250.00),
+-- (1, 'Suite', 500.00),
+-- (1, 'Presidential Suite', 1200.00);
+--
+-- -- Rooms for Alexandria Corniche Hotel (id=2)
+-- INSERT INTO rooms (hotel_id, type, price_per_night) VALUES
+-- (2, 'Standard Sea View', 120.00),
+-- (2, 'Deluxe Sea View', 200.00),
+-- (2, 'Family Room', 280.00);
+--
+-- -- Rooms for Luxor Temple Inn (id=3)
+-- INSERT INTO rooms (hotel_id, type, price_per_night) VALUES
+-- (3, 'Standard', 80.00),
+-- (3, 'Superior', 120.00);
+--
+-- -- Rooms for Red Sea Resort (id=4)
+-- INSERT INTO rooms (hotel_id, type, price_per_night) VALUES
+-- (4, 'Garden View', 200.00),
+-- (4, 'Sea View', 320.00),
+-- (4, 'Beachfront Bungalow', 480.00);
+--
+-- -- Rooms for Sinai Mountain Lodge (id=5)
+-- INSERT INTO rooms (hotel_id, type, price_per_night) VALUES
+-- (5, 'Standard', 100.00),
+-- (5, 'Deluxe Mountain View', 180.00);
